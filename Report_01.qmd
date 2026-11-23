@@ -1,0 +1,8 @@
+---
+title: "Kranthi_first_Quarto_file_2026"
+author: "Kranthi Aluri"
+format: html
+editor: visual
+---
+
+## 
