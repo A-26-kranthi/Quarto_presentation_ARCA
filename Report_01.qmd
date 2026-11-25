@@ -3,6 +3,181 @@ title: "Kranthi_first_Quarto_file_2026"
 author: "Kranthi Aluri"
 format: html
 editor: visual
+page-layout: full
+bibliography: "kranthi.bib"
+bibliographystyle: apa
+csl: "apa.csl"
+documentclass: "apa7"
+execute: 
+  cache: true
+  warning: false
+embed-resources: true
+self-contained-math: true
+code-fold: true
 ---
 
-## 
+```{r}
+rm(list = ls())
+
+library(readxl)
+DATA<-read_xls("Sara_dataset.xls", col_names = TRUE)
+
+head(DATA)
+
+
+
+
+```
+
+
+
+
+```{r}
+
+summary(DATA)
+sum <- summary(DATA)
+
+```
+```{r}
+#| fig-cap: Summary-Post-anxiety
+summary(DATA$anx_post)
+```
+
+
+```{r}
+library(dplyr)
+library(psych)
+
+describe(DATA)
+```
+
+
+```{r}
+#| fig-cap: Correlation Matrix 
+M = cor(DATA)
+corrplot::corrplot(M, method = 'color', order = 'alphabet') # colorful number
+```
+
+
+
+
+
+```{r}
+qqplot(DATA$mathquiz, DATA$hr_base)
+```
+
+```{r}
+cor_PM <- cor(DATA$phobia,DATA$prevmath)
+
+cor_PM
+```
+
+- Correlation between <span style="color:green;">Phobia</span> and <span style="color:blue;">Pre-Math</span> score -> $r =$ `r cor_PM`
+
+::::: columns
+::: {.column width="50%"}
+:::
+
+::: {.column width="50%"}
+:::
+:::::
+
+```{r}
+cor_pre <- cor(DATA$mathquiz, DATA$anx_pre, use = "complete.obs")
+cor_post <- cor(DATA$mathquiz, DATA$anx_post, use = "complete.obs")
+
+cor_pre
+cor_post
+
+```
+
+::::: columns
+::: {.column width="50%"}
+```         
+ -0.05491077
+```
+:::
+
+::: {.column width="50%"}
+```         
+ 0.03567226
+```
+:::
+:::::
+
+:::: columns
+::: {.column width="50%"}
+Quarto:
+:::
+::::
+
+::::: columns
+::: {.column width="50%"}
+```{r}
+hist(DATA$anx_pre, main = "Pre-anxiety", col = "lightpink", border = "blue")
+```
+:::
+
+::: {.column width="50%"}
+```{r}
+hist(DATA$mathquiz, main = "mathquiz", col = "lightblue", border = "green")
+```
+:::
+:::::
+
+::::: columns
+::: {.column width="50%"}
+```{r}
+hist(DATA$anx_post, main = "Post-anxiety", col = "lavender", border = "red")
+```
+:::
+
+::: {.column width="50%"}
+```{r}
+hist(DATA$mathquiz, main = "mathquiz", col = "lightblue", border = "yellow" )
+```
+:::
+:::::
+
+```{r}
+#| echo: false
+#| results: asis
+
+cat('Correlation of mathquiz [varies]{style="color: blue;"} between Pre and post anxiety scores!')
+```
+
+
+![](images/Screenshot%202026-11-24%20at%2023.20.03.png){fig-align="center"}
+
+I like this critical review article on math anxiety by @Cipora2022hypothesis.
+
+On the first day of the workshop I was exploring the online platform GitHub. Next with the help of slides and presentation hands-on practice creating chunk in R and trying to complete the tasks assigned. I was going through details while working on Quarto document. Using the given data set I started analyzing the descriptive statistics for all variables. At the end I was playing around graphs and plots :)
+
+```{r}
+
+#|layout-ncol:2
+#|echo:false
+
+plot(DATA$mathquiz, DATA$anx_pre, xlab = "mathquiz", ylab = "pre-anxiety")
+plot(DATA$hr_pre,DATA$anx_pre, xlab="pre-heart-rate", ylab ="pre-anxiety")
+
+```
+
+::::: columns
+::: {.column width="50%"}
+```{r}
+#| label: Preanxiety_figure
+#| fig-cap: Scatterplot for Baseline anxiety versus Pre anxiety levels 
+plot(DATA$anx_base, DATA$anx_pre, xlab = "basline_anxiety", ylab = "pre_anxiety")
+```
+:::
+
+::: {.column width="50%"}
+```{r}
+#| label: Postanxiety_figure
+#| fig-cap: Scatterplot for Baseline anxiety versus Post anxiety levels 
+plot(DATA$anx_base,DATA$anx_post, xlab = "basline_anxiety", ylab = "post_anxiety")
+```
+:::
+:::::
+Comapring the graphs @Postanxiety_figure and @Preanxiety_figure
