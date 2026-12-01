@@ -1,0 +1,122 @@
+---
+title: "Anxiety-Performance"
+subtitle: "An exploratory analysis of Sara dataset"
+author: "Kranthi Aluri"
+format: revealjs
+date: 27-Nov-2026
+code-line-numbers: false
+editor: source
+theme: sky
+logo: "images/unipd_log.png"
+page-layout: full
+slide-number: c/t
+show-slide-number: all
+bibliography: "kranthi.bib"
+bibliographystyle: apa
+csl: "apa.csl"
+documentclass: "apa7"
+execute: 
+  cache: true
+  warning: false
+embed-resources: true
+self-contained-math: true
+self-contained: true
+code-summary: "Show code"
+code-fold: true
+toc: true
+toc-title: "Let's Explore!"  
+incremental: true 
+footer: "kranthi.aluri@studenti.unipd.it" 
+include-in-header:
+          - text: |
+              <style>
+              #title-slide .title {
+                font-size: 2.3em;
+                color: #e3614f;
+              }
+              .slide-logo {
+                height: 60px !important;
+                max-height: none !important;
+                position: absolute !important;
+                bottom: unset !important;
+                right: unset !important;
+                top: 10px !important;
+                left: 10px !important;
+              }
+              </style>
+title-slide-style: pandoc 
+transition: fade
+background-transition: zoom 
+---
+
+
+```{r}
+rm(list=ls())
+
+```
+
+## Data in hand - Sara dataset.
+
+. . .
+
+```{r}
+#| echo: false
+
+rm(list=ls())
+
+library(readxl)
+DATA<-read_xls("Sara_dataset.xls", col_names = TRUE)
+
+
+
+library(dplyr)
+
+selected_data <- DATA %>%
+  select(gender, major, phobia, prevmath, mathquiz, statquiz, anx_base, anx_pre, anx_post)
+
+head(selected_data)
+
+```
+
+. . .
+
+
+- What does the dataset let us explore?
+
+```{r}
+
+```
+
+
+
+
+
+- Participants' gender (`gender`: 1 = female, 2 = male)
+
+- Type of undergraduate degree obtained (`major`: 1 = psychology, 2 = medicine, 3 = biology, 4 = sociology, 5 = economics)
+
+- Experimental condition (`cond`: 1 = easy, ..., 4 = impossible)
+
+- Self-reported fear of mathematics (`phobia`), measured on a 0–10 scale
+
+- Number of mathematics courses previously attended (`prevmath`)
+
+- Score on a mathematics pre-test (`mathquiz`)
+
+- Score on a statistics test (`statquiz`)
+
+- Self-measured heart rate under normal conditions (`hr base`), before the test (`hr pre`), and after the test (`hr post`)
+
+- Scores on an anxiety test under normal conditions (`anx base`), before the test (`anx pre`), and after the test (`anx post`)
+
+## Descriptive Statistics
+
+## Correlations
+
+## Visualization
+
+## Created just to remove it!{.unlisted}
+
+## Reproducible Reporting
+
+

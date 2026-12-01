@@ -1,6 +1,7 @@
 ---
 title: "Kranthi_first_Quarto_file_2026"
 author: "Kranthi Aluri"
+date: 25-Nov-2026
 format: html
 editor: visual
 page-layout: full
@@ -16,6 +17,7 @@ self-contained-math: true
 code-fold: true
 ---
 
+1. Overview of the data set "Sara"
 ```{r}
 rm(list = ls())
 
@@ -30,7 +32,7 @@ head(DATA)
 ```
 
 
-
+color - hex for color pallate 
 
 ```{r}
 

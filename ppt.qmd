@@ -1,0 +1,1397 @@
+---
+title: "What Explains Mathematics Performnace?"
+subtitle: "Analysis of dataset from UCI Machine Learning Repository"
+author: "Kranthi Aluri"
+date: 27-Nov-2026
+format: 
+  revealjs:
+    transition: fade
+    background-transition: zoom 
+    theme: sky
+    logo: "images/unipd_log.png"
+    page-layout: full
+    slide-number: c/t
+    show-slide-number: all
+    bibliography: "kranthi.bib"
+    bibliographystyle: apa
+    csl: "apa.csl"
+    documentclass: "apa7"
+    embed-resources: true
+    self-contained-math: true
+    self-contained: true
+    scrollable: false
+    code-summary: "Show code"
+    code-fold: true
+    toc: true
+    toc-title: "Let's Explore!"  
+    incremental: true 
+    footer: "kranthi.aluri@studenti.unipd.it" 
+    include-in-header:
+              - text: |
+                  <style>
+                  #title-slide .title {
+                    font-size: 2.3em;
+                    color: #e3614f;
+                  }
+                  .slide-logo {
+                    height: 60px !important;
+                    max-height: none !important;
+                    position: absolute !important;
+                    bottom: 10px !important;
+                    right: 10px !important;
+                    top: unset !important;
+                    left: unset !important;
+                  }
+                  </style>
+
+
+execute: 
+  cache: true
+  warning: false
+editor: source
+---
+
+## Overview of the data set
+
+install.packages("tidyverse")
+
+```{r}
+
+setwd("~/Documents/ARCA_Quarto_2026/Quarto_presentation_ARCA")
+
+#| echo: false
+#| message: false
+#| warning: false
+
+library(tidyverse)
+library(knitr)
+library(kableExtra)
+library(tibble)
+library(tidyverse)
+
+student <- read.csv("student-mat.csv", sep = ";")
+student
+
+dim(student)
+```
+
+##
+
+```{.r code-line-numbers="7,9"}
+
+
+#| echo: false
+#| message: false
+#| warning: false
+
+library(tidyverse)
+library(knitr)
+library(kableExtra)
+library(tibble)
+library(tidyverse)
+
+
+```
+
+
+
+
+```{r}
+names(student)
+
+dim(student)
+
+glimpse(student)
+```
+
+```{r}
+summary(student)
+```
+
+```{r}
+colSums(is.na(student))
+```
+
+## Description of Variables {.smaller}
+
+::: {style="max-height:450px; overflow-y:auto;"}
+
+```{r}
+#| echo: false
+#| message: false
+#| warning: false
+
+library(tibble)
+library(knitr)
+
+variables <- tribble(
+  ~Category, ~Variable, ~Description, ~Type,
+
+  "Demographic", "school", "School attended", "Nominal",
+  "Demographic", "sex", "Student's sex", "Nominal",
+  "Demographic", "age", "Age in years", "Numeric",
+  "Demographic", "address", "Urban or rural residence", "Nominal",
+  "Demographic", "famsize", "Family size", "Ordinal",
+  "Demographic", "Pstatus", "Parents' living status", "Nominal",
+
+  "Family", "Medu", "Mother's education", "Ordinal",
+  "Family", "Fedu", "Father's education", "Ordinal",
+  "Family", "Mjob", "Mother's occupation", "Nominal",
+  "Family", "Fjob", "Father's occupation", "Nominal",
+  "Family", "guardian", "Student's guardian", "Nominal",
+  "Family", "famrel", "Quality of family relationships", "Ordinal",
+  "Family", "famsup", "Family educational support", "Binary",
+
+  "Academic", "reason", "Reason for school selection", "Nominal",
+  "Academic", "traveltime", "Travel time to school", "Ordinal",
+  "Academic", "studytime", "Weekly study time", "Ordinal",
+  "Academic", "failures", "Previous academic failures", "Count",
+  "Academic", "schoolsup", "Extra school support", "Binary",
+  "Academic", "paid", "Extra paid classes", "Binary",
+  "Academic", "activities", "Extracurricular activities", "Binary",
+  "Academic", "nursery", "Nursery school attendance", "Binary",
+  "Academic", "higher", "Higher education aspirations", "Binary",
+  "Academic", "internet", "Internet access at home", "Binary",
+  "Academic", "absences", "Number of school absences", "Count",
+
+  "Behavioural", "romantic", "Romantic relationship", "Binary",
+  "Behavioural", "freetime", "Free time after school", "Ordinal",
+  "Behavioural", "goout", "Going out with friends", "Ordinal",
+  "Behavioural", "Dalc", "Weekday alcohol consumption", "Ordinal",
+  "Behavioural", "Walc", "Weekend alcohol consumption", "Ordinal",
+  "Behavioural", "health", "Current health status", "Ordinal",
+
+  "Performance", "G1", "First-period mathematics grade", "Numeric",
+  "Performance", "G2", "Second-period mathematics grade", "Numeric",
+  "Performance", "G3", "Final mathematics grade", "Numeric"
+)
+
+
+library(kableExtra)
+
+kable(variables, format = "html", align = "llll") %>%
+  kable_styling(
+    bootstrap_options = c("striped", "hover", "condensed"),
+    full_width = TRUE,
+    position = "center",
+    font_size = 18
+  ) %>%
+  row_spec(0, bold = TRUE, color = "white",
+           background = "#216761") %>%
+  pack_rows("Demographic characteristics", 1, 6) %>%
+  pack_rows("Family background", 7, 13) %>%
+  pack_rows("Academic characteristics", 14, 24) %>%
+  pack_rows("Behavioural characteristics", 25, 30) %>%
+  pack_rows("Mathematics performance", 31, 33)
+
+```
+
+:::
+
+## Research Objective {.smaller}
+
+::::: {.columns}
+
+:::: {.column width="55%"}
+
+::: {style="font-size:0.80em; line-height:1.3;"}
+
+[**Main objective**]{style="font-size:1.15em; color:#173F67;"}
+
+To investigate the demographic, familial, academic and 
+behavioural factors associated with students' mathematics 
+performance.
+
+[**Measurement of performance**]{style="font-size:1.15em; color:#173F67;"}
+
+:::
+
+::: {.fragment .fade-up style="background:#EAF2F8; padding:8px; border-radius:8px; font-size:0.65em; margin-bottom:6px; color:#222;"}
+**G1:** First-period mathematics grade
+:::
+
+::: {.fragment .fade-up style="background:#EAF2F8; padding:8px; border-radius:8px; font-size:0.65em; margin-bottom:6px; color:#222;"}
+**G2:** Second-period mathematics grade
+:::
+
+::: {.fragment .fade-up style="background:#E8F6F3; border-left:5px solid #27846A; padding:8px; border-radius:8px; font-size:0.65em; margin-bottom:6px; color:#222;"}
+**G3:** Final mathematics grade  
+**Primary outcome variable**
+:::
+
+::: {.fragment .fade-in style="font-size:0.65em;"}
+**Grading scale:** 0–20
+:::
+
+::::
+
+:::: {.column width="45%"}
+
+
+![](images/conceptual-framework.png){width="80%" fig-align="right"}
+
+::::
+
+:::::
+
+## Research Questions {.smaller transition="fade"}
+
+::::: {style="display:grid; grid-template-columns:1fr 1fr; gap:20px; margin-top:25px;"}
+
+::: {.fragment .fade-up data-fragment-index="0" style="background:#EAF2F8; border-left:6px solid #397CB5; padding:16px; border-radius:10px; font-size:0.80em; line-height:1.3; color:#222;"}
+
+[**RQ1 — Demographic factors**]{style="color:#397CB5;"}
+
+Does mathematics performance differ according to 
+demographic characteristics?
+
+:::
+
+::: {.fragment .fade-up data-fragment-index="1" style="background:#FAEDE3; border-left:6px solid #C87942; padding:16px; border-radius:10px; font-size:0.80em; line-height:1.3; color:#222;"}
+
+[**RQ2 — Family background**]{style="color:#C87942;"}
+
+How are family background and educational support 
+associated with mathematics performance?
+
+:::
+
+::: {.fragment .fade-up data-fragment-index="2" style="background:#E8F6F3; border-left:6px solid #27846A; padding:16px; border-radius:10px; font-size:0.80em; line-height:1.3; color:#222;"}
+
+[**RQ3 — Academic and behavioural factors**]{style="color:#27846A;"}
+
+Are study habits and behavioural factors associated 
+with mathematics performance?
+
+:::
+
+::: {.fragment .fade-up data-fragment-index="3" style="background:#F4ECF7; border-left:6px solid #9268B0; padding:16px; border-radius:10px; font-size:0.80em; line-height:1.3; color:#222;"}
+
+[**RQ4 — Predictors of performance**]{style="color:#9268B0;"}
+
+Which factors predict final mathematics performance?
+
+:::
+
+:::::
+
+
+## Guess the Key Factor!{.unlisted transition="slide"}
+
+::::: {.columns}
+
+:::: {.column width="70%"}
+
+![](images/guess.png){width="100%" fig-align="left"}
+
+::::
+
+:::: {.column width="30%"}
+
+::: {.fragment .fade-up data-fragment-index="0"}
+
+
+```{r}
+#| echo: false
+#| message: false
+#| warning: false
+#| fig-width: 3
+#| fig-height: 3
+#| out-width: "90%"
+#| fig-align: center
+
+library(qrcode)
+
+form_link <- "https://forms.gle/CJRKAXDcW2o9sGC97"
+
+qr <- qr_code(form_link)
+
+plot(qr)
+```
+
+:::
+
+::: {.fragment .fade-up data-fragment-index="1" style="text-align:center; font-size:0.75em;"}
+
+**SCAN & VOTE**
+
+- Anonymous
+- Select one factor
+
+:::
+
+::::
+
+:::::
+
+::: {.fragment .fade-up data-fragment-index="2" style="background:#EAF2F8; color:#173F67; padding:10px; border-radius:10px; text-align:center; font-size:0.75em;"}
+
+**Make your prediction! Results will be revealed at the end.**
+
+:::
+
+## Understanding Mathematics Performance {.smaller}
+
+::::: {.columns}
+
+:::: {.column width="60%"}
+
+```{r}
+#| echo: false
+#| fig-width: 7
+#| fig-height: 5
+#| fig-align: center
+
+library(tidyverse)
+
+ggplot(student, aes(x = G3)) +
+  geom_histogram(
+    binwidth = 1,
+    boundary = -0.5,
+    fill = "#397CB5",
+    colour = "white"
+  ) +
+  geom_vline(
+    xintercept = mean(student$G3, na.rm = TRUE),
+    colour = "#C87942",
+    linetype = "dashed",
+    linewidth = 1.2
+  ) +
+  scale_x_continuous(breaks = seq(0, 20, 2)) +
+  labs(
+    title = "Distribution of Final Grades",
+    x = "Final mathematics grade (G3)",
+    y = "Number of students"
+  ) +
+  theme_minimal(base_size = 17)
+```
+
+::::
+
+:::: {.column width="40%"}
+
+::: {.fragment .fade-up style="background:#EAF2F8; padding:12px; border-radius:10px; font-size:0.75em; margin-bottom:10px; color:#173F67;"}
+
+**Sample size**
+
+`r sum(!is.na(student$G3))` students
+
+:::
+
+::: {.fragment .fade-up style="background:#E8F6F3; padding:12px; border-radius:10px; font-size:0.75em; margin-bottom:10px; color:#27846A;"}
+
+**Mean and standard deviation**
+
+M = `r round(mean(student$G3, na.rm=TRUE), 2)`
+
+SD = `r round(sd(student$G3, na.rm=TRUE), 2)`
+
+:::
+
+::: {.fragment .fade-up style="background:#FAEDE3; padding:12px; border-radius:10px; font-size:0.75em; margin-bottom:10px; color:#A65320;"}
+
+**Median**
+
+`r median(student$G3, na.rm=TRUE)`
+
+:::
+
+::: {.fragment .fade-up style="background:#F4ECF7; padding:12px; border-radius:10px; font-size:0.75em; color:#70478E;"}
+
+**Observed range**
+
+`r min(student$G3, na.rm=TRUE)` – 
+`r max(student$G3, na.rm=TRUE)`
+
+:::
+
+::::
+
+:::::
+
+
+## Main Analysis I {.smaller transition="convex"}
+
+```{r}
+#| echo: false
+#| message: false
+#| warning: false
+
+library(tidyverse)
+
+# Define all four predictor domains
+
+domains <- list(
+  Demographic = c(
+    "school", "sex", "age", "address",
+    "famsize", "Pstatus"
+  ),
+
+  Familial = c(
+    "Medu", "Fedu", "Mjob", "Fjob",
+    "guardian", "famrel", "famsup"
+  ),
+
+  Academic = c(
+    "reason", "traveltime", "studytime",
+    "failures", "schoolsup", "paid",
+    "activities", "nursery", "higher",
+    "internet", "absences"
+  ),
+
+  Behavioural = c(
+    "romantic", "freetime", "goout",
+    "Dalc", "Walc", "health"
+  )
+)
+
+# Colours for the four domains
+
+domain_colors <- c(
+  Demographic = "#397CB5",
+  Familial = "#C87942",
+  Academic = "#27846A",
+  Behavioural = "#9268B0"
+)
+
+# Prepare the common dataset
+# use.names = FALSE prevents unwanted renaming
+
+analysis_data <- student %>%
+  select(all_of(c(
+    "G3", unlist(domains, use.names = FALSE)
+  ))) %>%
+  drop_na() %>%
+  mutate(across(where(is.character), as.factor))
+
+# Descriptive names of all variables
+
+variable_labels <- c(
+  school = "School",
+  sex = "Gender",
+  age = "Age",
+  address = "Residence",
+  famsize = "Family size",
+  Pstatus = "Parents' cohabitation",
+
+  Medu = "Mother's education",
+  Fedu = "Father's education",
+  Mjob = "Mother's occupation",
+  Fjob = "Father's occupation",
+  guardian = "Guardian",
+  famrel = "Family relationship",
+  famsup = "Family support",
+
+  reason = "School choice",
+  traveltime = "Travel time",
+  studytime = "Study time",
+  failures = "Previous failures",
+  schoolsup = "School support",
+  paid = "Extra paid classes",
+  activities = "Extracurricular activities",
+  nursery = "Nursery attendance",
+  higher = "Higher education aspirations",
+  internet = "Internet access",
+  absences = "School absences",
+
+  romantic = "Romantic relationship",
+  freetime = "Free time",
+  goout = "Going out",
+  Dalc = "Weekday alcohol",
+  Walc = "Weekend alcohol",
+  health = "Health status"
+)
+
+# Create a table of variables and domains
+
+predictor_table <- enframe(
+  domains,
+  name = "Domain",
+  value = "Variable"
+) %>%
+  unnest_longer(Variable)
+
+# Fit individual regression models
+
+individual_results <- predictor_table %>%
+  mutate(
+    Model = map(Variable, function(v) {
+      lm(
+        reformulate(v, response = "G3"),
+        data = analysis_data
+      )
+    }),
+
+    R2 = map_dbl(Model, function(m) {
+      summary(m)$r.squared
+    }),
+
+    Adjusted_R2 = map_dbl(Model, function(m) {
+      summary(m)$adj.r.squared
+    }),
+
+    p_value = map_dbl(Model, function(m) {
+      f <- summary(m)$fstatistic
+      pf(f[1], f[2], f[3], lower.tail = FALSE)
+    }),
+
+    p_Holm = p.adjust(p_value, method = "holm"),
+
+    Label = unname(variable_labels[Variable]),
+
+    Significance = case_when(
+      p_Holm < 0.001 ~ "***",
+      p_Holm < 0.01  ~ "**",
+      p_Holm < 0.05  ~ "*",
+      TRUE ~ ""
+    )
+  )
+
+# Common axis limit for all four domains
+
+common_limit <- max(individual_results$R2) * 1.35
+
+# Function to create consistent graphs
+
+plot_domain <- function(domain_name) {
+
+  individual_results %>%
+    filter(Domain == domain_name) %>%
+
+    ggplot(aes(
+      x = reorder(Label, R2),
+      y = R2
+    )) +
+
+    geom_col(
+      fill = domain_colors[[domain_name]],
+      width = 0.65,
+      alpha = 0.9
+    ) +
+
+    geom_text(
+      aes(label = paste0(
+        scales::percent(R2, accuracy = 0.1),
+        Significance
+      )),
+      hjust = -0.1,
+      size = 4
+    ) +
+
+    coord_flip(clip = "off") +
+
+    scale_y_continuous(
+      limits = c(0, common_limit),
+      labels = scales::label_percent()
+    ) +
+
+    labs(
+      x = NULL,
+      y = "Explained variance (R²)"
+    ) +
+
+    theme_minimal(base_size = 15) +
+
+    theme(
+      panel.grid.major.y = element_blank(),
+      panel.grid.minor = element_blank(),
+      axis.text.y = element_text(colour = "#333333")
+    )
+}
+
+# Identify strongest individual predictors
+
+top_demographic <- individual_results %>%
+  filter(Domain == "Demographic") %>%
+  slice_max(R2, n = 1, with_ties = FALSE)
+
+top_familial <- individual_results %>%
+  filter(Domain == "Familial") %>%
+  slice_max(R2, n = 1, with_ties = FALSE)
+```
+
+::::: {.columns}
+
+:::: {.column width="49%"}
+
+::: {.fragment .fade-up data-fragment-index="0"}
+
+[**RQ1 — Demographic factors**]{style="color:#397CB5; font-size:0.85em;"}
+
+```{r}
+#| echo: false
+#| fig-width: 6.5
+#| fig-height: 4.5
+#| out-width: "100%"
+
+plot_domain("Demographic")
+```
+
+:::
+
+::: {.fragment .fade-up data-fragment-index="2" style="background:#EAF2F8; padding:8px; border-radius:8px; font-size:0.65em; color:#173F67;"}
+
+**Strongest individual association**
+
+`r top_demographic$Label`
+
+R² = `r scales::percent(top_demographic$R2, accuracy=0.1)`
+
+:::
+
+::::
+
+:::: {.column width="49%"}
+
+::: {.fragment .fade-up data-fragment-index="1"}
+
+[**RQ2 — Familial factors**]{style="color:#C87942; font-size:0.85em;"}
+
+```{r}
+#| echo: false
+#| fig-width: 6.5
+#| fig-height: 4.5
+#| out-width: "100%"
+
+plot_domain("Familial")
+```
+
+:::
+
+::: {.fragment .fade-up data-fragment-index="3" style="background:#FAEDE3; padding:8px; border-radius:8px; font-size:0.65em; color:#A65320;"}
+
+**Strongest individual association**
+
+`r top_familial$Label`
+
+R² = `r scales::percent(top_familial$R2, accuracy=0.1)`
+
+:::
+
+::::
+
+:::::
+
+::: {.fragment .fade-in data-fragment-index="4" style="font-size:0.50em; text-align:center;"}
+
+Separate single-predictor regression models | 
+Holm-adjusted p-values across 30 tests |
+* p < .05; ** p < .01; *** p < .001
+
+:::
+
+
+
+## Main Analysis II {.smaller}
+
+```{r}
+#| echo: false
+#| message: false
+#| warning: false
+
+# Identify the strongest academic association
+
+top_academic <- individual_results %>%
+  filter(Domain == "Academic") %>%
+  slice_max(R2, n = 1, with_ties = FALSE)
+
+# Identify the strongest behavioural association
+
+top_behavioural <- individual_results %>%
+  filter(Domain == "Behavioural") %>%
+  slice_max(R2, n = 1, with_ties = FALSE)
+```
+
+[**RQ3 and RQ4 — Academic and behavioural factors**]{style="color:#173F67; font-size:0.75em;"}
+
+::::: {style="display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); column-gap:20px; row-gap:6px; align-items:stretch;"}
+
+::: {.fragment .fade-up data-fragment-index="0"}
+
+[**Academic factors**]{style="color:#27846A; font-size:0.80em;"}
+
+```{r}
+#| echo: false
+#| fig-width: 7
+#| fig-height: 4.0
+#| out-width: "100%"
+#| fig-align: center
+
+plot_domain("Academic") +
+  theme_minimal(base_size = 13) +
+  theme(
+    panel.grid.major.y = element_blank(),
+    panel.grid.minor = element_blank(),
+    plot.margin = margin(2, 12, 2, 2)
+  )
+```
+
+:::
+
+::: {.fragment .fade-up data-fragment-index="1"}
+
+[**Behavioural factors**]{style="color:#9268B0; font-size:0.80em;"}
+
+```{r}
+#| echo: false
+#| fig-width: 7
+#| fig-height: 4.0
+#| out-width: "100%"
+#| fig-align: center
+
+plot_domain("Behavioural") +
+  theme_minimal(base_size = 13) +
+  theme(
+    panel.grid.major.y = element_blank(),
+    panel.grid.minor = element_blank(),
+    plot.margin = margin(2, 12, 2, 2)
+  )
+```
+
+:::
+
+::: {.fragment .fade-up data-fragment-index="2" style="background:#E8F6F3; border-left:5px solid #27846A; padding:8px 12px; border-radius:8px; font-size:0.55em; color:#21674F; line-height:1.2; box-sizing:border-box; text-align:left;"}
+
+**Strongest academic association**  
+`r top_academic$Label`  
+R² = `r scales::percent(top_academic$R2, accuracy=0.1)`  
+Adjusted p: `r format.pval(top_academic$p_Holm, digits=3, eps=0.001)`
+
+:::
+
+::: {.fragment .fade-up data-fragment-index="3" style="background:#F4ECF7; border-left:5px solid #9268B0; padding:8px 12px; border-radius:8px; font-size:0.55em; color:#70478E; line-height:1.2; box-sizing:border-box; text-align:left;"}
+
+**Strongest behavioural association**  
+`r top_behavioural$Label`  
+R² = `r scales::percent(top_behavioural$R2, accuracy=0.1)`  
+Adjusted p: `r format.pval(top_behavioural$p_Holm, digits=3, eps=0.001)`
+
+:::
+
+:::::
+
+::: {.fragment .fade-in data-fragment-index="4" style="font-size:0.40em; text-align:right; margin-top:1px; line-height:1.1;"}
+
+Separate single-predictor regression models | Holm correction across 30 tests
+
+\* p < .05; \*\* p < .01; \*\*\* p < .001
+
+:::
+
+
+
+## Main Analysis III {.smaller footer="false"}
+
+```{r}
+#| echo: false
+#| message: false
+#| warning: false
+
+library(broom)
+
+# Fit separate regression models for each domain
+
+models <- lapply(domains, function(vars) {
+  lm(
+    reformulate(vars, response = "G3"),
+    data = analysis_data
+  )
+})
+
+# Extract model statistics
+
+model_results <- tibble(
+  Factor = names(models),
+
+  R2 = sapply(models, function(m) {
+    summary(m)$r.squared
+  }),
+
+  Adjusted_R2 = sapply(models, function(m) {
+    summary(m)$adj.r.squared
+  }),
+
+  p_value = sapply(models, function(m) {
+    f <- summary(m)$fstatistic
+    pf(f[1], f[2], f[3], lower.tail = FALSE)
+  })
+)
+
+# Identify the strongest domain
+
+winner <- model_results$Factor[
+  which.max(model_results$Adjusted_R2)
+]
+
+winner_R2 <- max(model_results$Adjusted_R2)
+
+# Combined regression model
+
+full_model <- lm(
+  reformulate(
+    unlist(domains, use.names = FALSE),
+    response = "G3"
+  ),
+  data = analysis_data
+)
+
+overall_R2 <- summary(full_model)$r.squared
+
+overall_adjusted_R2 <- summary(full_model)$adj.r.squared
+
+# Standardized regression coefficients
+
+X <- model.matrix(full_model)[, -1, drop = FALSE]
+
+standardized_data <- data.frame(
+  G3 = as.numeric(scale(analysis_data$G3)),
+  scale(X)
+)
+
+standardized_model <- lm(
+  G3 ~ .,
+  data = standardized_data
+)
+
+coef_results <- broom::tidy(
+  standardized_model,
+  conf.int = TRUE
+) %>%
+  filter(
+    term != "(Intercept)",
+    !is.na(estimate)
+  )
+
+# Match coefficients to their original variables
+
+term_mapping <- tibble(
+  term = make.names(colnames(X)),
+  Variable = attr(
+    terms(full_model),
+    "term.labels"
+  )[attr(model.matrix(full_model), "assign")[-1]]
+)
+
+# Attach domain names and descriptive labels
+
+coef_results <- coef_results %>%
+  left_join(term_mapping, by = "term") %>%
+  left_join(
+    predictor_table,
+    by = "Variable"
+  ) %>%
+  mutate(
+    Label = ifelse(
+      term == Variable,
+      unname(variable_labels[Variable]),
+      paste0(
+        unname(variable_labels[Variable]),
+        ": ",
+        substring(term, nchar(Variable) + 1)
+      )
+    )
+  ) %>%
+  slice_max(
+    abs(estimate),
+    n = 10,
+    with_ties = FALSE
+  )
+```
+
+[**Which factors predict final mathematics performance?**]{style="color:#173F67; font-size:0.75em;"}
+
+::::: {style="display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); column-gap:20px; row-gap:6px; align-items:stretch;"}
+
+::: {.fragment .fade-up data-fragment-index="0"}
+
+[**Comparison of the four domains**]{style="color:#173F67; font-size:0.75em;"}
+
+```{r}
+#| echo: false
+#| fig-width: 7
+#| fig-height: 4
+#| out-width: "100%"
+#| fig-align: center
+
+ggplot(
+  model_results,
+  aes(
+    x = reorder(Factor, Adjusted_R2),
+    y = Adjusted_R2,
+    fill = Factor
+  )
+) +
+  geom_col(width = 0.6, alpha = 0.9) +
+
+  geom_hline(
+    yintercept = 0,
+    colour = "grey50"
+  ) +
+
+  geom_text(
+    aes(
+      label = scales::percent(
+        Adjusted_R2,
+        accuracy = 0.1
+      ),
+      hjust = ifelse(
+        Adjusted_R2 >= 0, -0.15, 1.15
+      )
+    ),
+    size = 4
+  ) +
+
+  coord_flip(clip = "off") +
+
+  scale_fill_manual(
+    values = domain_colors
+  ) +
+
+  scale_y_continuous(
+    labels = scales::label_percent(),
+    expand = expansion(
+      mult = c(0.10, 0.30)
+    )
+  ) +
+
+  labs(
+    x = NULL,
+    y = "Adjusted R-squared"
+  ) +
+
+  theme_minimal(base_size = 13) +
+
+  theme(
+    legend.position = "none",
+    panel.grid.major.y = element_blank(),
+    panel.grid.minor = element_blank(),
+    plot.margin = margin(2, 12, 2, 2)
+  )
+```
+
+:::
+
+::: {.fragment .fade-up data-fragment-index="1"}
+
+[**Individual predictors — combined model**]{style="color:#173F67; font-size:0.75em;"}
+
+```{r}
+#| echo: false
+#| fig-width: 7
+#| fig-height: 4
+#| out-width: "100%"
+#| fig-align: center
+
+ggplot(
+  coef_results,
+  aes(
+    x = reorder(Label, estimate),
+    y = estimate,
+    colour = Domain
+  )
+) +
+
+  geom_hline(
+    yintercept = 0,
+    linetype = "dashed",
+    colour = "grey50"
+  ) +
+
+  geom_pointrange(
+    aes(
+      ymin = conf.low,
+      ymax = conf.high
+    ),
+    linewidth = 0.7
+  ) +
+
+  coord_flip() +
+
+  scale_colour_manual(
+    values = domain_colors
+  ) +
+
+  labs(
+    x = NULL,
+    y = "Standardized coefficient (95% CI)"
+  ) +
+
+  theme_minimal(base_size = 12) +
+
+  theme(
+    legend.position = "none",
+    panel.grid.major.y = element_blank(),
+    panel.grid.minor = element_blank(),
+    plot.margin = margin(2, 12, 2, 2)
+  )
+```
+
+:::
+
+::: {.fragment .fade-up data-fragment-index="2" style="background:#EAF2F8; border-left:5px solid #397CB5; padding:8px 12px; border-radius:8px; font-size:0.55em; color:#173F67; line-height:1.2; box-sizing:border-box; text-align:left;"}
+
+**Strongest explanatory domain**  
+`r winner` factors  
+Adjusted R² = `r scales::percent(winner_R2, accuracy=0.1)`
+
+:::
+
+::: {.fragment .fade-up data-fragment-index="3" style="background:#E8F6F3; border-left:5px solid #27846A; padding:8px 12px; border-radius:8px; font-size:0.55em; color:#21674F; line-height:1.2; box-sizing:border-box; text-align:left;"}
+
+**Overall model performance**  
+All 30 predictor variables  
+Adjusted R² = `r scales::percent(overall_adjusted_R2, accuracy=0.1)`
+
+:::
+
+:::::
+
+::: {.fragment .fade-in data-fragment-index="4" style="font-size:0.42em; text-align:center; margin-top:5px; line-height:1.1;"}
+
+Multiple linear regression | N = `r nrow(analysis_data)` |
+G1 and G2 excluded | 95% confidence intervals
+
+:::
+## Explained Variance {.smaller footer="false"}
+
+```{r}
+#| echo: false
+#| message: false
+#| warning: false
+
+library(tidyverse)
+
+# Common Y-axis limit
+
+area_limit <- max(
+  individual_results$R2,
+  na.rm = TRUE
+) * 1.25
+
+# Function to create compact shaded area plots
+
+plot_area <- function(domain_name) {
+
+  plot_data <- individual_results %>%
+    filter(Domain == domain_name) %>%
+    mutate(
+      Variable = factor(
+        Variable,
+        levels = domains[[domain_name]]
+      )
+    ) %>%
+    arrange(Variable)
+
+  top_point <- plot_data %>%
+    slice_max(R2, n = 1, with_ties = FALSE)
+
+  domain_colour <- domain_colors[[domain_name]]
+
+  ggplot(
+    plot_data,
+    aes(x = Variable, y = R2, group = 1)
+  ) +
+
+    geom_area(
+      fill = domain_colour,
+      alpha = 0.25
+    ) +
+
+    geom_line(
+      colour = domain_colour,
+      linewidth = 1.1
+    ) +
+
+    geom_point(
+      colour = domain_colour,
+      size = 2.5
+    ) +
+
+    geom_point(
+      data = top_point,
+      colour = domain_colour,
+      fill = "white",
+      shape = 21,
+      stroke = 1.3,
+      size = 3.8
+    ) +
+
+    geom_text(
+      data = top_point,
+      aes(label = paste0(
+        scales::percent(R2, accuracy = 0.1),
+        Significance
+      )),
+      colour = domain_colour,
+      fontface = "bold",
+      vjust = -1.2,
+      size = 3.8
+    ) +
+
+    scale_y_continuous(
+      limits = c(0, area_limit),
+      labels = scales::label_percent(),
+      expand = expansion(mult = c(0, 0.02))
+    ) +
+
+    labs(
+      title = paste(domain_name, "factors"),
+      x = NULL,
+      y = "R²"
+    ) +
+
+    theme_minimal(base_size = 12) +
+
+    theme(
+
+      plot.title = element_text(
+        colour = domain_colour,
+        face = "bold",
+        size = 14,
+        hjust = 0.5,
+        margin = margin(b = 3)
+      ),
+
+      axis.text.x = element_text(
+        angle = 45,
+        hjust = 1,
+        size = 9
+      ),
+
+      axis.text.y = element_text(size = 9),
+
+      axis.title.y = element_text(size = 10),
+
+      panel.grid.major.x = element_blank(),
+
+      panel.grid.minor = element_blank(),
+
+      plot.background = element_rect(
+        fill = "white",
+        colour = NA
+      ),
+
+      plot.margin = margin(3, 5, 2, 3)
+    )
+}
+```
+
+::::: {style="display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); column-gap:12px; row-gap:0px; align-items:start;"}
+
+::: {.fragment .fade-up data-fragment-index="0" style="line-height:0;"}
+
+```{r}
+#| echo: false
+#| fig-width: 7
+#| fig-height: 2.5
+#| out-width: "100%"
+
+plot_area("Demographic")
+```
+
+:::
+
+::: {.fragment .fade-up data-fragment-index="1" style="line-height:0;"}
+
+```{r}
+#| echo: false
+#| fig-width: 7
+#| fig-height: 2.5
+#| out-width: "100%"
+
+plot_area("Familial")
+```
+
+:::
+
+::: {.fragment .fade-up data-fragment-index="2" style="line-height:0;"}
+
+```{r}
+#| echo: false
+#| fig-width: 7
+#| fig-height: 2.5
+#| out-width: "100%"
+
+plot_area("Academic")
+```
+
+:::
+
+::: {.fragment .fade-up data-fragment-index="3" style="line-height:0;"}
+
+```{r}
+#| echo: false
+#| fig-width: 7
+#| fig-height: 2.5
+#| out-width: "100%"
+
+plot_area("Behavioural")
+```
+
+:::
+
+:::::
+
+::: {.fragment .fade-in data-fragment-index="4" style="font-size:0.42em; text-align:center; line-height:1.1; margin-top:0px;"}
+
+Individual explained variance (R²) | Common Y-axis scale |
+Holm correction across 30 tests
+
+\* p < .05; \*\* p < .01; \*\*\* p < .001
+
+:::
+
+## Conclusion {.smaller footer="false" auto-animate="true"}
+
+::::: {style="display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:10px; align-items:stretch;"}
+
+::: {.fragment .fade-up data-fragment-index="0" style="background:#EAF2F8; border-left:5px solid #397CB5; padding:8px 10px; border-radius:10px; font-size:0.52em; line-height:1.18; color:#173F67;"}
+
+**Demographic factors**
+
+Strongest individual association: **`r top_demographic$Label`**
+
+R² = `r scales::percent(top_demographic$R2, accuracy=0.1)`
+
+Recent meta-analytic evidence indicates small overall sex differences in mathematics (d = 0.08), varying across grades and mathematical domains.
+
+[Caviola et al. (2026)](https://doi.org/10.1007/s10648-026-10125-8)
+
+:::
+
+::: {.fragment .fade-up data-fragment-index="1" style="background:#FAEDE3; border-left:5px solid #C87942; padding:8px 10px; border-radius:10px; font-size:0.52em; line-height:1.18; color:#A65320;"}
+
+**Familial factors**
+
+Strongest individual association: **`r top_familial$Label`**
+
+R² = `r scales::percent(top_familial$R2, accuracy=0.1)`
+
+Family socioeconomic background and parental education are positively associated with mathematics achievement.
+
+[Wang et al. (2023)](https://doi.org/10.1186/s40536-023-00174-8)
+
+:::
+
+::: {.fragment .fade-up data-fragment-index="2" style="background:#E8F6F3; border-left:5px solid #27846A; padding:8px 10px; border-radius:10px; font-size:0.52em; line-height:1.18; color:#21674F;"}
+
+**Academic factors**
+
+Strongest individual association: **`r top_academic$Label`**
+
+R² = `r scales::percent(top_academic$R2, accuracy=0.1)`
+
+Grade repetition and absenteeism have been associated with poorer mathematics achievement.
+
+[Wang et al. (2023)](https://doi.org/10.1186/s40536-023-00174-8); [Swiderski et al. (2025)](https://doi.org/10.1177/23328584251371041)
+
+:::
+
+::: {.fragment .fade-up data-fragment-index="3" style="background:#F4ECF7; border-left:5px solid #9268B0; padding:8px 10px; border-radius:10px; font-size:0.52em; line-height:1.18; color:#70478E;"}
+
+**Behavioural factors**
+
+Strongest individual association: **`r top_behavioural$Label`**
+
+R² = `r scales::percent(top_behavioural$R2, accuracy=0.1)`
+
+Significant individual associations after Holm correction: `r sum(individual_results$Domain == "Behavioural" & individual_results$p_Holm < 0.05)` out of 6.
+
+Behavioural associations should be interpreted in relation to the specific measures and context.
+
+:::
+
+:::::
+
+::: {.fragment .fade-up data-fragment-index="4" style="background:#FFFFFF; border:2px solid #173F67; padding:8px 10px; border-radius:10px; font-size:0.56em; line-height:1.18; text-align:center; color:#173F67; margin-top:8px;"}
+
+**Overall conclusion**
+
+The **`r winner` domain** showed the greatest standalone explanatory power.
+
+Combined model adjusted R² = **`r scales::percent(summary(full_model)$adj.r.squared, accuracy=0.1)`**
+
+Mathematics performance is a multidimensional outcome.
+
+:::
+
+::: {.fragment .fade-in data-fragment-index="5" style="font-size:0.38em; text-align:center; line-height:1.1; margin-top:4px;"}
+
+Limitations: observational data, two Portuguese schools, historical dataset and limited generalisability.  
+Associations do not establish causality.
+
+:::
+
+
+:::
+
+## References {.unlisted .smaller footer="false"}
+
+::::: {style="font-size:0.65em; line-height:1.35; text-align:left;"}
+
+::: {style="padding-left:25px; text-indent:-25px; margin-bottom:18px;"}
+
+Caviola, S., Giofrè, D., Toffalini, E., Esposito, L.,
+Tonizzi, I., & Geary, D. C. (2026).
+Sex differences in mathematics: A meta-analytic review
+across content, grades, and geographic regions.
+*Educational Psychology Review, 38*, Article 58.
+<https://doi.org/10.1007/s10648-026-10125-8>
+
+:::
+
+::: {style="padding-left:25px; text-indent:-25px; margin-bottom:18px;"}
+
+Swiderski, T., Fuller, S. C., & Bastian, K. C. (2025).
+The relationship between student attendance and
+achievement, pre- and post-COVID.
+*AERA Open, 11*.
+<https://doi.org/10.1177/23328584251371041>
+
+:::
+
+::: {style="padding-left:25px; text-indent:-25px; margin-bottom:18px;"}
+
+Wang, X. S., Perry, L. B., Malpique, A., & Ide, T. (2023).
+Factors predicting mathematics achievement in PISA:
+A systematic review.
+*Large-scale Assessments in Education, 11*, Article 24.
+<https://doi.org/10.1186/s40536-023-00174-8>
+
+:::
+
+::: {style="background:#EAF2F8; border-left:5px solid #397CB5; padding:10px; border-radius:8px;"}
+
+**Data source**
+
+Cortez, P. (2008). *Student performance* [Data set].
+UCI Machine Learning Repository.
+<https://doi.org/10.24432/C5TG7T>
+
+:::
+
+:::::
+
+
+## {.unlisted auto-animate="true"}
+
+:::
+
+::::: {style="text-align:center; padding-top:70px;"}
+
+::: {.fragment .fade-up data-fragment-index="0" style="font-size:2.8em; font-weight:700; color:#173F67; letter-spacing:3px;"}
+
+THANK YOU!
+
+:::
+
+::: {.fragment .fade-in data-fragment-index="3" style="font-size:0.65em; color:#47616E; margin-top:20px;"}
+
+Thank you for your attention and participation!
+
+:::
+
+
+
+
+
