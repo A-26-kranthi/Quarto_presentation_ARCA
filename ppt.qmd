@@ -269,6 +269,8 @@ with mathematics performance?
 
 [**RQ4 — Predictors of performance**]{style="color:#9268B0;"}
 
+
+
 Which factors predict final mathematics performance?
 
 :::
@@ -1375,7 +1377,7 @@ UCI Machine Learning Repository.
 
 ## {.unlisted auto-animate="true"}
 
-:::
+
 
 ::::: {style="text-align:center; padding-top:70px;"}
 
